@@ -793,6 +793,7 @@ export class MediaSourceClient {
     const useBbox = !!config.frigate_thumb_bbox;
     const clusterOn = !!config.frigate_event_cluster;
     const gapSec = Number(config.frigate_event_cluster_gap_sec) || 0;
+    const labels = Array.isArray(config.frigate_labels) ? config.frigate_labels : [];
     const hass = this._hass;
     if (!hass) return [];
     const all: MsItem[] = [];
@@ -834,7 +835,8 @@ export class MediaSourceClient {
       const rawEvents: FrigateEvent[] | null = await fetchFrigateEventsViaWs(
         hass,
         inst,
-        FRIGATE_WS_LIMIT
+        FRIGATE_WS_LIMIT,
+        labels
       );
       if (!rawEvents) continue;
       const clusters = clusterOn
@@ -868,7 +870,8 @@ export class MediaSourceClient {
     config: CameraGalleryCardConfig
   ): Promise<void> {
     const cap = config.max_media ?? DEFAULT_MAX_MEDIA;
-    const key = `frigate_api:${frigateUrl}:${cap}`;
+    const labelsKey = (config.frigate_labels ?? []).join(",");
+    const key = `frigate_api:${frigateUrl}:${cap}:${labelsKey}`;
     const sameKey = this.state.key === key;
     const fresh = sameKey && Date.now() - (this.state.loadedAt ?? 0) < ENSURE_LOADED_FRESHNESS_MS;
     if (this.state.loading || fresh) return;
@@ -930,7 +933,8 @@ export class MediaSourceClient {
       Math.max((config.max_media ?? DEFAULT_MAX_MEDIA) * 2, 100)
     );
 
-    const rawEvents = await fetchFrigateEvents(base, limit);
+    const labels = Array.isArray(config.frigate_labels) ? config.frigate_labels : [];
+    const rawEvents = await fetchFrigateEvents(base, limit, { labels });
     if (!rawEvents) return null;
     const clusterOn = !!config.frigate_event_cluster;
     const gapSec = Number(config.frigate_event_cluster_gap_sec) || 0;

@@ -344,6 +344,7 @@ export const cameraGalleryCardConfigStruct = type({
   // ─── Media source ──────────────────────────────────────────
   media_sources: defaulted(array(string()), []),
   frigate_url: optional(string()),
+  frigate_labels: defaulted(array(string()), []),
   frigate_thumb_bbox: defaulted(boolean(), DEFAULT_FRIGATE_THUMB_BBOX),
   frigate_event_cluster: defaulted(boolean(), DEFAULT_FRIGATE_EVENT_CLUSTER),
   frigate_event_cluster_gap_sec: defaulted(

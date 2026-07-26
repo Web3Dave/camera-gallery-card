@@ -130,7 +130,7 @@ export interface MappedFrigateItem {
 export async function fetchFrigateEvents(
   base: string,
   limit: number,
-  opts: { timeoutMs?: number } = {}
+  opts: { timeoutMs?: number; labels?: readonly string[] } = {}
 ): Promise<FrigateEvent[] | null> {
   const trimmedBase = String(base ?? "")
     .trim()
@@ -139,8 +139,10 @@ export async function fetchFrigateEvents(
   const timeoutMs = opts.timeoutMs ?? FRIGATE_API_REQUEST_TIMEOUT_MS;
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  const labels = (opts.labels ?? []).filter(Boolean);
+  const labelsQs = labels.length ? `&labels=${labels.map(encodeURIComponent).join(",")}` : "";
   try {
-    const resp = await fetch(`${trimmedBase}/api/events?limit=${limit}`, {
+    const resp = await fetch(`${trimmedBase}/api/events?limit=${limit}${labelsQs}`, {
       signal: ctrl.signal,
     });
     if (!resp.ok) return null;
@@ -210,7 +212,8 @@ interface HassLike {
 export async function fetchFrigateEventsViaWs(
   hass: HassLike | null | undefined,
   instanceId: string | null | undefined,
-  limit?: number
+  limit?: number,
+  labels?: readonly string[]
 ): Promise<FrigateEvent[] | null> {
   if (!hass || !instanceId) return null;
   try {
@@ -220,6 +223,8 @@ export async function fetchFrigateEventsViaWs(
       has_clip: true,
     };
     if (typeof limit === "number" && limit > 0) msg["limit"] = limit;
+    const cleanLabels = (labels ?? []).filter(Boolean);
+    if (cleanLabels.length) msg["labels"] = cleanLabels;
     const result = await hass.callWS<unknown>(msg);
     let parsed: unknown = result;
     if (typeof parsed === "string") {

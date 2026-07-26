@@ -21,6 +21,7 @@ const SOURCE_KEYS = new Set<ConfigKey>([
   "delete_service",
   "entities",
   "frigate_url",
+  "frigate_labels",
   "frigate_thumb_bbox",
   "frigate_event_cluster",
   "frigate_event_cluster_gap_sec",

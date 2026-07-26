@@ -124,6 +124,9 @@ export interface InputConfig {
   // ─── Media source ──────────────────────────────────────────
   media_sources?: string[] | string;
   frigate_url?: string;
+  /** Object labels to filter Frigate events by (e.g. `["doorbell_press"]`).
+   * Empty = no filter (all events, existing behavior). */
+  frigate_labels?: string[] | string;
   frigate_thumb_bbox?: boolean;
   frigate_event_cluster?: boolean;
   frigate_event_cluster_gap_sec?: number;
@@ -511,6 +514,13 @@ function trimOptionalString<K extends keyof InputConfig>(
  */
 function preMigrateConfig(input: InputConfig): PreMigrated {
   const { migrated: out } = migrateLegacyKeys(input);
+
+  // frigate_labels: coerce single-string form, trim + dedupe entries. No
+  // case-folding — Frigate label matching is exact-string, so silently
+  // lowercasing here would mask a config typo instead of surfacing it.
+  if (out.frigate_labels !== undefined) {
+    out.frigate_labels = normalizeSensorEntities(out.frigate_labels);
+  }
 
   // frigate_url: trim + strip trailing slashes (struct accepts string but
   // canonical form has no trailing slash).

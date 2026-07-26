@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   FRIGATE_URI_PREFIX,
   fetchFrigateEvents,
+  fetchFrigateEventsViaWs,
   frigateEventIdMs,
   hasFrigateConfig,
   isFrigateRoot,
@@ -202,5 +203,50 @@ describe("fetchFrigateEvents", () => {
     ) as never;
     const out = await fetchFrigateEvents("http://frigate.local:5000", 100);
     expect(out).toEqual(events);
+  });
+
+  it("omits the labels query param when no labels are given", async () => {
+    const fetchSpy = vi.fn(
+      async (_url: string | URL | Request) => new Response("[]", { status: 200 })
+    );
+    globalThis.fetch = fetchSpy as unknown as typeof fetch;
+    await fetchFrigateEvents("http://frigate.local:5000", 100);
+    expect(fetchSpy.mock.calls[0]?.[0]).toBe("http://frigate.local:5000/api/events?limit=100");
+  });
+
+  it("appends a comma-joined, URI-encoded labels query param when given", async () => {
+    const fetchSpy = vi.fn(
+      async (_url: string | URL | Request) => new Response("[]", { status: 200 })
+    );
+    globalThis.fetch = fetchSpy as unknown as typeof fetch;
+    await fetchFrigateEvents("http://frigate.local:5000", 100, {
+      labels: ["doorbell_press", "person"],
+    });
+    expect(fetchSpy.mock.calls[0]?.[0]).toBe(
+      "http://frigate.local:5000/api/events?limit=100&labels=doorbell_press,person"
+    );
+  });
+});
+
+describe("fetchFrigateEventsViaWs", () => {
+  it("returns null with no hass or no instance id", async () => {
+    expect(await fetchFrigateEventsViaWs(null, "frigate")).toBeNull();
+    expect(
+      await fetchFrigateEventsViaWs({ callWS: vi.fn(async () => "[]") } as never, null)
+    ).toBeNull();
+  });
+
+  it("omits the labels field from the WS message when no labels are given", async () => {
+    const callWS = vi.fn(async (_msg: Record<string, unknown>) => "[]");
+    await fetchFrigateEventsViaWs({ callWS } as never, "frigate", 500);
+    const msg = callWS.mock.calls[0]?.[0] as Record<string, unknown>;
+    expect(msg).not.toHaveProperty("labels");
+  });
+
+  it("passes non-empty labels through to the WS message", async () => {
+    const callWS = vi.fn(async (_msg: Record<string, unknown>) => "[]");
+    await fetchFrigateEventsViaWs({ callWS } as never, "frigate", 500, ["doorbell_press"]);
+    const msg = callWS.mock.calls[0]?.[0] as Record<string, unknown>;
+    expect(msg["labels"]).toEqual(["doorbell_press"]);
   });
 });
