@@ -8,12 +8,12 @@
   "type": "module",
   "repository": {
     "type": "git",
-    "url": "https://github.com/TheScubaDiver/camera-gallery-card.git"
+    "url": "https://github.com/Web3Dave/camera-gallery-card.git"
   },
   "bugs": {
-    "url": "https://github.com/TheScubaDiver/camera-gallery-card/issues"
+    "url": "https://github.com/Web3Dave/camera-gallery-card/issues"
   },
-  "homepage": "https://github.com/TheScubaDiver/camera-gallery-card#readme",
+  "homepage": "https://github.com/Web3Dave/camera-gallery-card#readme",
   "scripts": {
     "build": "rollup -c",
     "build:watch": "rollup -c -w",

@@ -17,37 +17,22 @@ concurrency:
 
 jobs:
   release-please:
-    # Only run on the upstream repo. Forks don't have the release-bot App
-    # secrets (RELEASE_BOT_APP_ID / RELEASE_BOT_PRIVATE_KEY), so the token
-    # step would fail on every sync of upstream main. upload-bundle has
-    # `needs: release-please` and skips when this job is skipped.
-    if: github.repository == 'TheScubaDiver/camera-gallery-card'
+    # Personal fork: only run here, on Web3Dave/camera-gallery-card. Uses
+    # the default GITHUB_TOKEN (no release-bot App secrets on this fork) —
+    # the only cost is that the release-please PR itself won't auto-trigger
+    # CI (GitHub suppresses workflow triggers from GITHUB_TOKEN-authored
+    # events), which doesn't matter for solo use.
+    if: github.repository == 'Web3Dave/camera-gallery-card'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
       release_created: ${{ steps.release.outputs.release_created }}
       tag_name: ${{ steps.release.outputs.tag_name }}
     steps:
-      # Mint a short-lived installation token for the release-bot GitHub App.
-      # Using the app token (instead of the default GITHUB_TOKEN) means
-      # release-please's PR opens/syncs trigger downstream workflows like
-      # CI — GitHub suppresses workflow triggers from GITHUB_TOKEN events
-      # but not from app-installation-token events.
-      #
-      # Setup: see "Maintainer setup → release-bot GitHub App" in
-      # CONTRIBUTING.md. Requires repo variable RELEASE_BOT_APP_ID and
-      # repo secret RELEASE_BOT_PRIVATE_KEY.
-      - name: Generate app token
-        id: app-token
-        uses: actions/create-github-app-token@v3
-        with:
-          client-id: ${{ vars.RELEASE_BOT_APP_ID }}
-          private-key: ${{ secrets.RELEASE_BOT_PRIVATE_KEY }}
-
       - uses: googleapis/release-please-action@v5
         id: release
         with:
-          token: ${{ steps.app-token.outputs.token }}
+          token: ${{ secrets.GITHUB_TOKEN }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
 

@@ -589,7 +589,7 @@ The `path_datetime_format` must match Frigate's path layout. Use the editor's **
 **Delete does nothing / errors.**
 Check that the `shell_command` or `rest_command` you point to is actually defined in `configuration.yaml` and that you restarted (or reloaded YAML) afterwards. Variable names like `{{ path }}` and `{{ event_id }}` must be **exact** — the card passes those names, renaming them breaks the call.
 
-**Need more info?** Enable **Debug mode** in the General tab — a debug pill appears in live view; tap it for a diagnostics modal with version, HA info, Frigate state and runtime stats. Attach the contents when filing an [issue](https://github.com/TheScubaDiver/camera-gallery-card/issues).
+**Need more info?** Enable **Debug mode** in the General tab — a debug pill appears in live view; tap it for a diagnostics modal with version, HA info, Frigate state and runtime stats. Attach the contents when filing an [issue](https://github.com/Web3Dave/camera-gallery-card/issues).
 
 ---
 
